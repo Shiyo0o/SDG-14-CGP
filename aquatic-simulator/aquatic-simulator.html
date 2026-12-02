@@ -4,8 +4,11 @@
   A 3D reef you can explore, with a pollution slider that shows what
   pollution does to marine life.
 
+  By Ron Jaycob E. Abad, Wilson Jr. Castillo, Aerielle Jay Agala and
+  Hahnz Sebastian Duran.
+
   Needs these files in the same folder:
-    Clownfish.glb, Fish.glb, SandTextureTile.jpg
+    Clownfish.glb, Fish.glb, Angelfish.glb, SandTextureTile.jpg
 
   Layout of the script below:
     1. Scene, lights and seabed
@@ -383,6 +386,12 @@ canvas:active {
         "Tangs graze on algae that would otherwise smother young corals, keeping the reef balanced.",
         "Overfishing of grazers lets algae take over. Choose sustainably caught seafood."
       ],
+      angel: [
+        "Angelfish",
+        "Reef fish",
+        "Angelfish are tall, thin fish that glide between corals and feed on sponges and algae. Their flat bodies let them slip through tight gaps in the reef.",
+        "Never touch or feed reef fish, and choose reef-safe sunscreen when you swim."
+      ],
       yellow: [
         "Yellow butterflyfish",
         "Reef fish",
@@ -440,6 +449,9 @@ canvas:active {
     var fish = [];
     var clownfish = [];
     var newfish = [];
+    var tangfish = [];
+    var yellowfish = [];
+    var angelfish = [];
     var trash = [];
 
     function tag(object, key) {
@@ -614,13 +626,20 @@ canvas:active {
       fish.push(fishModel);
       if (key === "clown") clownfish.push(fishModel);
       if (key === "newfish") newfish.push(fishModel);
+      if (key === "tang") tangfish.push(fishModel);
+      if (key === "yellow") yellowfish.push(fishModel);
+      if (key === "angel") angelfish.push(fishModel);
       return fishModel;
     }
 
-    for (i = 0; i < 24; i++) makeFish(0xff7a1a, "clown", 0.7);
-    for (i = 0; i < 20; i++) makeFish(0x2a6bff, "tang", 0.9);
-    for (i = 0; i < 18; i++) makeFish(0xffd400, "yellow", 0.8);
-    for (i = 0; i < 10; i++) makeFish(0xff7a1a, "newfish", 0.8);
+    // How many of each fish to spawn. Raise these for a busier reef,
+    // lower them if the page runs slowly on weaker devices.
+    var FISH_COUNTS = { clown: 40, tang: 24, yellow: 24, newfish: 20, angel: 14 };
+    for (i = 0; i < FISH_COUNTS.clown; i++) makeFish(0xff7a1a, "clown", 0.7);
+    for (i = 0; i < FISH_COUNTS.tang; i++) makeFish(0x2a6bff, "tang", 0.9);
+    for (i = 0; i < FISH_COUNTS.yellow; i++) makeFish(0xffd400, "yellow", 0.8);
+    for (i = 0; i < FISH_COUNTS.newfish; i++) makeFish(0xff7a1a, "newfish", 0.8);
+    for (i = 0; i < FISH_COUNTS.angel; i++) makeFish(0xf2b829, "angel", 0.85);
     fish.forEach(function (fishModel, index) {
       fishModel.userData.idx = index / fish.length;
     });
@@ -668,6 +687,12 @@ canvas:active {
 
     addModelToFish("Clownfish.glb", clownfish, "Clownfish_Quad", 0xff7a1a);
     addModelToFish("Fish.glb", newfish, "Fish_Quad");
+    // Angelfish.glb has no hidden helper object and keeps its own colors
+    addModelToFish("Angelfish.glb", angelfish, null);
+    // Blue and yellow fish reuse the small Clownfish model with a different color
+    // (Fish.glb is about 6 MB, so using it for every fish would be slow)
+    addModelToFish("Clownfish.glb", tangfish, "Clownfish_Quad", 0x2a6bff);
+    addModelToFish("Clownfish.glb", yellowfish, "Clownfish_Quad", 0xffd400);
 
     // ---------- Jellyfish ----------
     var jellies = [];
