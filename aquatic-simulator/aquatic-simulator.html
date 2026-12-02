@@ -3,315 +3,1320 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aquatic Simulator</title>
+<title>Virtual Reef | SDG 14</title>
 <style>
-:root{--panel:rgba(255,255,255,.86);--text:#0b2a3c;--muted:#3d5c6e;--accent:#0a7ea4;--line:rgba(10,60,90,.25);
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root:not([data-theme="light"]){}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:rgba(5,24,38,.82);--text:#e6f6ff;--muted:#9cc3d6;--accent:#5fd4f4;--line:rgba(160,220,255,.25)}}
-:root[data-theme="dark"]{--panel:rgba(5,24,38,.82);--text:#e6f6ff;--muted:#9cc3d6;--accent:#5fd4f4;--line:rgba(160,220,255,.25)}
-html,body{height:100%;margin:0;background:#06283d;overflow:hidden;color:var(--text);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-canvas:active{cursor:grabbing}
-.panel{position:fixed;background:var(--panel);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.4}
-#title{top:calc(12px + env(safe-area-inset-top,0px));left:12px;max-width:290px}
-#title h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:1.35rem;letter-spacing:.01em}
-#title p{margin:4px 0 0;font-size:.82rem;color:var(--muted)}
-#health{bottom:calc(12px + env(safe-area-inset-bottom,0px));left:12px;width:min(320px,calc(100vw - 24px))}
-#health label{font-weight:700;font-size:.9rem;display:block;margin-bottom:6px}
-#health input{width:100%;accent-color:var(--accent)}
-#state{font-weight:700;color:var(--accent);margin-top:6px;font-size:.95rem}
-#tip{font-size:.8rem;color:var(--muted);margin-top:2px}
-#info{top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:min(300px,calc(100vw - 24px));display:none}
-#info h2{margin:0 0 4px;font-family:Georgia,serif;font-size:1.15rem}
-#info .tag{font-size:.78rem;color:var(--accent);font-weight:700;margin-bottom:6px}
-#info p{margin:4px 0;font-size:.85rem}
-#info button{float:right;border:0;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer;line-height:1}
-#hint{bottom:calc(12px + env(safe-area-inset-bottom,0px));right:12px;max-width:230px;font-size:.78rem;color:var(--muted)}
-@media (max-width:640px){#hint{display:none}#title p{display:none}}
+:root {
+  --panel: rgba(255, 255, 255, 0.86);
+  --text: #0b2a3c;
+  --muted: #3d5c6e;
+  --accent: #0a7ea4;
+  --line: rgba(10, 60, 90, 0.25);
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --panel: rgba(5, 24, 38, 0.82);
+    --text: #e6f6ff;
+    --muted: #9cc3d6;
+    --accent: #5fd4f4;
+    --line: rgba(160, 220, 255, 0.25);
+  }
+}
+
+:root[data-theme="dark"] {
+  --panel: rgba(5, 24, 38, 0.82);
+  --text: #e6f6ff;
+  --muted: #9cc3d6;
+  --accent: #5fd4f4;
+  --line: rgba(160, 220, 255, 0.25);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #06283d;
+  color: var(--text);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+canvas:active {
+  cursor: grabbing;
+}
+
+.panel {
+  position: fixed;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  line-height: 1.4;
+}
+
+#title {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 12px;
+  max-width: 290px;
+}
+
+#title h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+  letter-spacing: 0.01em;
+}
+
+#title p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+#dive {
+  margin-top: 9px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font: 700 0.85rem "Trebuchet MS", "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+#dive:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+#health {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  width: min(320px, calc(100vw - 24px));
+}
+
+#health label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+#health input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+#state {
+  margin-top: 6px;
+  color: var(--accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+#tip {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+#info {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: 12px;
+  display: none;
+  width: min(300px, calc(100vw - 24px));
+}
+
+#info h2 {
+  margin: 0 0 4px;
+  font-family: Georgia, serif;
+  font-size: 1.15rem;
+}
+
+#info .tag {
+  margin-bottom: 6px;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+#info p {
+  margin: 4px 0;
+  font-size: 0.85rem;
+}
+
+#info button {
+  float: right;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#hint {
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  max-width: 230px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 640px) {
+  #hint {
+    display: none;
+  }
+
+  #title p {
+    display: none;
+  }
+}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div class="panel" id="title"><h1>Aquatic Simulator</h1><p>SDG 14: Life Below Water. Explore a reef and see what protects it, or harms it.</p><p>By Ron Jaycob E. Abad, Wilson Jr. Castillo, Aerielle Jay Agala and Hahnz Sebastian Duran.</p></div>
-<div class="panel" id="info"><button id="x" aria-label="Close">×</button><h2 id="iname"></h2><div class="tag" id="itag"></div><p id="ifact"></p><p id="itip"></p></div>
-<div class="panel" id="health">
-  <label for="poll">Ocean pollution: <span id="pv">0</span>%</label>
-  <input type="range" id="poll" min="0" max="100" value="0">
-  <div id="state"></div><div id="tip"></div>
-</div>
-<div class="panel" id="hint">Drag to look around, scroll or pinch to zoom, click any creature, coral or plant to learn about it.</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <canvas id="c"></canvas>
+  <div class="panel" id="title">
+    <h1>Virtual Reef</h1>
+    <p>
+      SDG 14: Life Below Water. Explore a living reef, discover its marine life,
+      and see how ocean pollution affects it.
+    </p>
+    <p>
+      By Ron Jaycob E. Abad, Wilson Jr. Castillo, Aerielle Jay Agala and Hahnz
+      Sebastian Duran.
+    </p>
+    <button id="dive" type="button" aria-pressed="false">Dive in</button>
+  </div>
+  <div class="panel" id="info">
+    <button id="x" aria-label="Close">×</button>
+    <h2 id="iname"></h2>
+    <div class="tag" id="itag"></div>
+    <p id="ifact"></p>
+    <p id="itip"></p>
+  </div>
+  <div class="panel" id="health">
+    <label for="poll">Ocean pollution: <span id="pv">0</span>%</label>
+    <input id="poll" type="range" min="0" max="100" value="0">
+    <div id="state"></div>
+    <div id="tip"></div>
+  </div>
+  <div class="panel" id="hint">
+    Drag to look around, scroll or pinch to zoom, and click marine life to learn
+    about it.
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-(function(){
-var R=Math.random, rr=function(a,b){return a+R()*(b-a)};
-var canvas=document.getElementById("c");
-var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-var scene=new THREE.Scene();
-var camera=new THREE.PerspectiveCamera(60,1,.1,200);
-var CLEAN=new THREE.Color(0x0b5d8a), DIRTY=new THREE.Color(0x4b5a3c);
-scene.background=CLEAN.clone();
-scene.fog=new THREE.FogExp2(0x0b5d8a,.016);
+  (function () {
+    var random = Math.random;
+    var randomBetween = function (min, max) {
+      return min + random() * (max - min);
+    };
+    var canvas = document.getElementById("c");
+    var $ = function (id) {
+      return document.getElementById(id);
+    };
+    var renderer = new THREE.WebGLRenderer({
+      canvas: canvas,
+      antialias: true
+    });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 
-scene.add(new THREE.HemisphereLight(0x9fe4ff,0x3a5a4a,.9));
-var sun=new THREE.DirectionalLight(0xffffff,.8);sun.position.set(10,40,10);scene.add(sun);
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
+    var CLEAN = new THREE.Color(0x0b5d8a);
+    var DIRTY = new THREE.Color(0x4b5a3c);
+    scene.background = CLEAN.clone();
+    scene.fog = new THREE.FogExp2(0x0b5d8a, 0.016);
 
-/* Seabed */
-var g=new THREE.PlaneGeometry(160,160,60,60),p=g.attributes.position;
-for(var i=0;i<p.count;i++){var x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sin(x*.12)*1.2+Math.cos(y*.15)*1.2+Math.sin((x+y)*.4)*.3);}
-g.computeVertexNormals();
-var sand=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xd9c58f}));
-sand.rotation.x=-Math.PI/2;scene.add(sand);
-new THREE.TextureLoader().load("SandTexture.jpg",function(texture){
-  texture.encoding=THREE.sRGBEncoding;
-  texture.repeat.y=.6;
-  sand.material.map=texture;
-  sand.material.color.set(0xffffff);
-  sand.material.needsUpdate=true;
-},undefined,function(error){console.error("Could not load SandTexture.jpg:",error);});
+    scene.add(new THREE.HemisphereLight(0x9fe4ff, 0x3a5a4a, 0.9));
+    var sun = new THREE.DirectionalLight(0xffffff, 0.8);
+    sun.position.set(10, 40, 10);
+    scene.add(sun);
 
-/* Surface and light rays */
-var surf=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({color:0x8fdcff,transparent:true,opacity:.28,side:THREE.DoubleSide,fog:false}));
-surf.rotation.x=Math.PI/2;surf.position.y=30;scene.add(surf);
-var rays=[];
-for(i=0;i<9;i++){var ray=new THREE.Mesh(new THREE.CylinderGeometry(.4,3.2,30,12,1,true),new THREE.MeshBasicMaterial({color:0xcff3ff,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
-ray.position.set(rr(-30,30),15,rr(-30,30));ray.rotation.z=.15;ray.userData.ph=R()*6;scene.add(ray);rays.push(ray);}
+    /* Seabed */
+    var seabedGeometry = new THREE.PlaneGeometry(160, 160, 60, 60);
+    var seabedPositions = seabedGeometry.attributes.position;
+    for (var i = 0; i < seabedPositions.count; i++) {
+      var x = seabedPositions.getX(i);
+      var y = seabedPositions.getY(i);
+      var height =
+        Math.sin(x * 0.12) * 1.2 +
+        Math.cos(y * 0.15) * 1.2 +
+        Math.sin((x + y) * 0.4) * 0.3;
+      seabedPositions.setZ(i, height);
+    }
+    seabedGeometry.computeVertexNormals();
 
-/* Info content */
-var INFO={
-coral:["Coral colony","Reef builder","Corals are tiny animals. Reefs cover under 1% of the seafloor yet shelter roughly a quarter of marine species. The Philippines sits inside the Coral Triangle, the most diverse marine region on Earth.","Warm water and pollution make corals expel their algae and turn white. Raise the pollution slider to see bleaching."],
-clown:["Clownfish","Reef fish","Clownfish live among sea anemones. Their mucus coating protects them from stings, and they defend the anemone in return.","Reef loss removes their homes. Avoid buying wild-caught reef fish and use reef-safe sunscreen."],
-tang:["Blue tang","Reef grazer","Tangs graze on algae that would otherwise smother young corals, keeping the reef balanced.","Overfishing of grazers lets algae take over. Choose sustainably caught seafood."],
-yellow:["Yellow butterflyfish","Reef fish","Butterflyfish often pair for life and feed on coral polyps and small invertebrates. They are a sign of a healthy reef.","When butterflyfish numbers fall, scientists treat it as an early warning for reef stress."],
-turtle:["Green sea turtle","Ocean traveler","Sea turtles migrate across entire oceans. Adults graze on seagrass, which keeps seagrass meadows healthy.","Turtles mistake plastic bags for jellyfish and get tangled in nets. Cut single-use plastic and join beach cleanups."],
-jelly:["Moon jellyfish","Drifting predator","Jellyfish have existed for hundreds of millions of years and have no brain or heart. They pulse their bells to swim.","Warming and low-oxygen waters can trigger jellyfish blooms. Healthy fish populations help keep them in check."],
-kelp:["Seaweed and kelp","Underwater forest","Seaweeds produce oxygen, store carbon and give young fish a place to hide and feed.","Runoff from fertilizer feeds harmful algal blooms. Reduce fertilizer and wastewater runoff near coasts."],
-whale:["Whale shark (butanding)","Gentle giant","The whale shark is the largest fish in the world. It filters plankton from the water and is harmless to people. Donsol in Sorsogon is famous for butanding encounters.","Keep your distance, never touch or ride them, and choose tour operators that follow local wildlife rules. Whale sharks are listed as endangered."],
-clam:["Giant clam (taklobo)","Reef filter","Giant clams are the largest living clams. They host algae in their tissue and filter reef water. Taklobo have been overharvested for their meat and shells.","Never buy taklobo shells or souvenirs, and support reef sanctuaries that grow clams back."],
-trash:["Marine debris","Pollution","Plastic does not break down for hundreds of years. It splits into microplastics that enter the food chain.","Refuse, reduce, reuse and recycle. Support local coastal cleanups and plastic-free policies."],
-newfish:["New reef fish","Reef fish","This fish was added from a Blender model and now swims among the reef's other fish.","Protecting coral reefs and clean water helps support diverse reef fish."]
-};
+    var sand = new THREE.Mesh(
+      seabedGeometry,
+      new THREE.MeshLambertMaterial({ color: 0xd9c58f })
+    );
+    sand.rotation.x = -Math.PI / 2;
+    scene.add(sand);
 
-/* Helpers */
-var pick=[],bleach=[],plants=[],fish=[],clownfish=[],newfish=[],trash=[];
-function tag(o,k){o.userData.key=k;pick.push(o);return o;}
-var M=function(c){return new THREE.MeshLambertMaterial({color:c});};
+    new THREE.TextureLoader().load(
+      "SandTexture.jpg",
+      function (texture) {
+        texture.encoding = THREE.sRGBEncoding;
+        texture.repeat.y = 0.6;
+        sand.material.map = texture;
+        sand.material.color.set(0xffffff);
+        sand.material.needsUpdate = true;
+      },
+      undefined,
+      function (error) {
+        console.error("Could not load SandTexture.jpg:", error);
+      }
+    );
 
-/* Corals */
-var CC=[0xff5d8f,0xff8a3d,0xb05cff,0xffd23f,0xff6b6b,0x4ad6c2];
-for(i=0;i<46;i++){
-  var cg=new THREE.Group(),col=CC[i%CC.length],mat=M(col);mat.userData={base:new THREE.Color(col)};bleach.push(mat);
-  var type=i%3,n=type==2?1:rr(4,8)|0;
-  for(var j=0;j<n;j++){
-    var m;
-    if(type==0){m=new THREE.Mesh(new THREE.ConeGeometry(rr(.25,.5),rr(1.5,3.2),6),mat);m.position.set(rr(-.9,.9),m.geometry.parameters.height/2,rr(-.9,.9));m.rotation.set(rr(-.3,.3),0,rr(-.3,.3));}
-    else if(type==1){m=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,rr(1,2.4),8),mat);m.position.set(rr(-.8,.8),m.geometry.parameters.height/2,rr(-.8,.8));}
-    else{m=new THREE.Mesh(new THREE.IcosahedronGeometry(rr(1,1.6),1),mat);m.position.y=.7;m.scale.y=.7;}
-    cg.add(m);
-  }
-  var a=R()*6.28,d=rr(4,48);cg.position.set(Math.cos(a)*d,0,Math.sin(a)*d);
-  cg.position.y=Math.sin(cg.position.x*.12)*1.2+Math.cos(-cg.position.z*.15)*1.2-.3;
-  scene.add(tag(cg,"coral"));
-}
+    /* Surface and light rays */
+    var surface = new THREE.Mesh(
+      new THREE.PlaneGeometry(200, 200),
+      new THREE.MeshBasicMaterial({
+        color: 0x8fdcff,
+        transparent: true,
+        opacity: 0.28,
+        side: THREE.DoubleSide,
+        fog: false
+      })
+    );
+    surface.rotation.x = Math.PI / 2;
+    surface.position.y = 30;
+    scene.add(surface);
 
-/* Seaweed */
-for(i=0;i<70;i++){
-  var root=new THREE.Group(),segs=[],cur=root,mt=M(0x2f9e4f);mt.userData={base:new THREE.Color(0x2f9e4f)};bleach.push(mt);
-  for(j=0;j<5;j++){var s=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,1,5),mt);b.position.y=.5;s.add(b);s.position.y=j?1:0;cur.add(s);cur=s;segs.push(s);}
-  a=R()*6.28;d=rr(3,50);root.position.set(Math.cos(a)*d,0,Math.sin(a)*d);
-  root.position.y=Math.sin(root.position.x*.12)*1.2+Math.cos(-root.position.z*.15)*1.2-.3;
-  root.scale.setScalar(rr(.8,1.8));root.userData.segs=segs;root.userData.ph=R()*6;plants.push(root);scene.add(tag(root,"kelp"));
-}
+    var rays = [];
+    for (i = 0; i < 9; i++) {
+      var ray = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.4, 3.2, 30, 12, 1, true),
+        new THREE.MeshBasicMaterial({
+          color: 0xcff3ff,
+          transparent: true,
+          opacity: 0.07,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })
+      );
+      ray.position.set(randomBetween(-30, 30), 15, randomBetween(-30, 30));
+      ray.rotation.z = 0.15;
+      ray.userData.ph = random() * 6;
+      scene.add(ray);
+      rays.push(ray);
+    }
 
-/* Fish */
-function makeFish(col,k,sc){
-  var f=new THREE.Group(),mt=M(col);
-  var body=new THREE.Mesh(new THREE.SphereGeometry(.5,12,8),mt);body.scale.set(.55,.85,1.5);f.add(body);
-  var pv=new THREE.Group();pv.position.z=-.7;var tail=new THREE.Mesh(new THREE.ConeGeometry(.4,.7,4),mt);tail.rotation.x=Math.PI/2;tail.position.z=-.3;pv.add(tail);f.add(pv);
-  var fin=new THREE.Mesh(new THREE.ConeGeometry(.25,.6,3),mt);fin.position.set(0,.55,-.1);fin.rotation.x=-.4;f.add(fin);
-  [-1,1].forEach(function(s){var e=new THREE.Mesh(new THREE.SphereGeometry(.07,6,6),new THREE.MeshBasicMaterial({color:0x111111}));e.position.set(s*.25,.12,.55);f.add(e);});
-  f.scale.setScalar(sc);f.userData={tail:pv,vel:new THREE.Vector3(rr(-1,1),0,rr(-1,1)).normalize(),target:new THREE.Vector3(),sp:rr(2.2,3.6)*(1.5/ (1.2+sc)),ph:R()*6};
-  f.userData.target.set(rr(-35,35),rr(3,20),rr(-35,35));
-  f.position.set(rr(-30,30),rr(3,20),rr(-30,30));
-  scene.add(tag(f,k));fish.push(f);if(k=="clown")clownfish.push(f);if(k=="newfish")newfish.push(f);return f;
-}
-for(i=0;i<24;i++)makeFish(0xff7a1a,"clown",.7);
-for(i=0;i<20;i++)makeFish(0x2a6bff,"tang",.9);
-for(i=0;i<18;i++)makeFish(0xffd400,"yellow",.8);
-for(i=0;i<10;i++)makeFish(0xff7a1a,"newfish",.8);
-fish.forEach(function(f,i){f.userData.idx=i/fish.length;});
+    /* Information shown when an object is selected */
+    var INFO = {
+      coral: [
+        "Coral colony",
+        "Reef builder",
+        "Corals are tiny animals. Reefs cover under 1% of the seafloor yet shelter roughly a quarter of marine species. The Philippines sits inside the Coral Triangle, the most diverse marine region on Earth.",
+        "Warm water and pollution make corals expel their algae and turn white. Raise the pollution slider to see bleaching."
+      ],
+      clown: [
+        "Clownfish",
+        "Reef fish",
+        "Clownfish live among sea anemones. Their mucus coating protects them from stings, and they defend the anemone in return.",
+        "Reef loss removes their homes. Avoid buying wild-caught reef fish and use reef-safe sunscreen."
+      ],
+      tang: [
+        "Blue tang",
+        "Reef grazer",
+        "Tangs graze on algae that would otherwise smother young corals, keeping the reef balanced.",
+        "Overfishing of grazers lets algae take over. Choose sustainably caught seafood."
+      ],
+      yellow: [
+        "Yellow butterflyfish",
+        "Reef fish",
+        "Butterflyfish often pair for life and feed on coral polyps and small invertebrates. They are a sign of a healthy reef.",
+        "When butterflyfish numbers fall, scientists treat it as an early warning for reef stress."
+      ],
+      turtle: [
+        "Green sea turtle",
+        "Ocean traveler",
+        "Sea turtles migrate across entire oceans. Adults graze on seagrass, which keeps seagrass meadows healthy.",
+        "Turtles mistake plastic bags for jellyfish and get tangled in nets. Cut single-use plastic and join beach cleanups."
+      ],
+      jelly: [
+        "Moon jellyfish",
+        "Drifting predator",
+        "Jellyfish have existed for hundreds of millions of years and have no brain or heart. They pulse their bells to swim.",
+        "Warming and low-oxygen waters can trigger jellyfish blooms. Healthy fish populations help keep them in check."
+      ],
+      kelp: [
+        "Seaweed and kelp",
+        "Underwater forest",
+        "Seaweeds produce oxygen, store carbon and give young fish a place to hide and feed.",
+        "Runoff from fertilizer feeds harmful algal blooms. Reduce fertilizer and wastewater runoff near coasts."
+      ],
+      whale: [
+        "Whale shark (butanding)",
+        "Gentle giant",
+        "The whale shark is the largest fish in the world. It filters plankton from the water and is harmless to people. Donsol in Sorsogon is famous for butanding encounters.",
+        "Keep your distance, never touch or ride them, and choose tour operators that follow local wildlife rules. Whale sharks are listed as endangered."
+      ],
+      clam: [
+        "Giant clam (taklobo)",
+        "Reef filter",
+        "Giant clams are the largest living clams. They host algae in their tissue and filter reef water. Taklobo have been overharvested for their meat and shells.",
+        "Never buy taklobo shells or souvenirs, and support reef sanctuaries that grow clams back."
+      ],
+      trash: [
+        "Marine debris",
+        "Pollution",
+        "Plastic does not break down for hundreds of years. It splits into microplastics that enter the food chain.",
+        "Refuse, reduce, reuse and recycle. Support local coastal cleanups and plastic-free policies."
+      ],
+      newfish: [
+        "New reef fish",
+        "Reef fish",
+        "This fish was added from a Blender model and now swims among the reef's other fish.",
+        "Protecting coral reefs and clean water helps support diverse reef fish."
+      ]
+    };
 
-new THREE.GLTFLoader().load("Clownfish.glb",function(gltf){
-  var model=gltf.scene;
-  model.traverse(function(o){
-    if(o.name=="Clownfish_Quad")o.visible=false;
-    if(o.isMesh){o.material=o.material.clone();o.material.color.set(0xff7a1a);}
-  });
-  var bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  var scale=2.1/Math.max(size.x,size.y,size.z);
-  model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
-  clownfish.forEach(function(f){
-    f.clear();
-    var instance=model.clone(true);
-    f.add(instance);
-    f.userData.tail=null;
-    f.userData.blenderModel=instance;
-  });
-},undefined,function(error){console.error("Could not load Clownfish.glb:",error);});
+    /* Shared object helpers and scene collections */
+    var pick = [];
+    var bleach = [];
+    var plants = [];
+    var fish = [];
+    var clownfish = [];
+    var newfish = [];
+    var trash = [];
 
-new THREE.GLTFLoader().load("Fish.glb",function(gltf){
-  var model=gltf.scene;
-  model.traverse(function(o){if(o.name=="Fish_Quad")o.visible=false;});
-  var bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  var scale=2.1/Math.max(size.x,size.y,size.z);
-  model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
-  newfish.forEach(function(f){
-    f.clear();
-    var instance=model.clone(true);
-    f.add(instance);
-    f.userData.tail=null;
-    f.userData.blenderModel=instance;
-  });
-},undefined,function(error){console.error("Could not load Fish.glb:",error);});
+    function tag(object, key) {
+      object.userData.key = key;
+      pick.push(object);
+      return object;
+    }
 
-/* Jellyfish */
-var jellies=[];
-for(i=0;i<8;i++){
-  var jg=new THREE.Group(),jm=new THREE.MeshPhongMaterial({color:0xff9ee0,emissive:0x6a2a66,transparent:true,opacity:.7,shininess:80});
-  var bell=new THREE.Mesh(new THREE.SphereGeometry(1,16,10,0,Math.PI*2,0,Math.PI/2),jm);jg.add(bell);
-  for(j=0;j<8;j++){var t=new THREE.Mesh(new THREE.CylinderGeometry(.03,.02,2.4,4),jm),aa=j/8*6.28;t.position.set(Math.cos(aa)*.6,-1.2,Math.sin(aa)*.6);jg.add(t);}
-  jg.position.set(rr(-30,30),rr(8,22),rr(-30,30));jg.userData={bell:bell,ph:R()*6,base:jg.position.y};
-  scene.add(tag(jg,"jelly"));jellies.push(jg);
-}
+    function makeMaterial(color) {
+      return new THREE.MeshLambertMaterial({ color: color });
+    }
 
-/* Sea turtle */
-var turtle=new THREE.Group(),tm=M(0x4f7a3a),sk=M(0x9aa86a);
-var shell=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),tm);shell.scale.set(1.1,.5,1.5);turtle.add(shell);
-var head=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),sk);head.position.set(0,.05,1.7);turtle.add(head);
-var flips=[];
-[[-1,.8],[1,.8],[-1,-.8],[1,-.8]].forEach(function(o,k){var fp=new THREE.Group(),fl=new THREE.Mesh(new THREE.BoxGeometry(1.3,.12,.5),sk);fl.position.x=o[0]*.65;fp.add(fl);fp.position.set(o[0]*.9,-.1,o[1]);fp.userData.s=o[0];turtle.add(fp);flips.push(fp);});
-turtle.scale.setScalar(1.5);scene.add(tag(turtle,"turtle"));
+    /* Corals */
+    var coralColors = [
+      0xff5d8f, 0xff8a3d, 0xb05cff, 0xffd23f, 0xff6b6b, 0x4ad6c2
+    ];
+    for (i = 0; i < 46; i++) {
+      var coralGroup = new THREE.Group();
+      var coralColor = coralColors[i % coralColors.length];
+      var coralMaterial = makeMaterial(coralColor);
+      coralMaterial.userData = { base: new THREE.Color(coralColor) };
+      bleach.push(coralMaterial);
 
-/* Whale shark */
-var whale=new THREE.Group(),wm=M(0x4a6a86);
-var wb=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),wm);wb.scale.set(1.3,1,4.2);whale.add(wb);
-var wt=new THREE.Group();wt.position.z=-3.8;var wtc=new THREE.Mesh(new THREE.ConeGeometry(1,2.4,4),wm);wtc.rotation.x=Math.PI/2;wtc.position.z=-1;wt.add(wtc);whale.add(wt);
-var wf=new THREE.Mesh(new THREE.ConeGeometry(.5,1.4,3),wm);wf.position.set(0,1.1,0);wf.rotation.x=-.3;whale.add(wf);
-[-1,1].forEach(function(s){var pf=new THREE.Mesh(new THREE.BoxGeometry(2,.12,1),wm);pf.position.set(s*1.6,-.3,1);pf.rotation.z=s*-.2;whale.add(pf);});
-var spm=new THREE.MeshLambertMaterial({color:0xffffff});
-for(i=0;i<40;i++){var dot=new THREE.Mesh(new THREE.SphereGeometry(.1,6,6),spm),dx=rr(-.9,.9),dz=rr(-2.5,2.5);dot.position.set(dx,Math.sqrt(Math.max(0,1-Math.pow(dz/4.2,2)-Math.pow(dx/1.3,2))),dz);whale.add(dot);}
-whale.scale.setScalar(1.2);scene.add(tag(whale,"whale"));
+      var coralType = i % 3;
+      var coralPartCount = coralType === 2 ? 1 : randomBetween(4, 8) | 0;
+      for (var j = 0; j < coralPartCount; j++) {
+        var coralPart;
+        if (coralType === 0) {
+          coralPart = new THREE.Mesh(
+            new THREE.ConeGeometry(
+              randomBetween(0.25, 0.5),
+              randomBetween(1.5, 3.2),
+              6
+            ),
+            coralMaterial
+          );
+          coralPart.position.set(
+            randomBetween(-0.9, 0.9),
+            coralPart.geometry.parameters.height / 2,
+            randomBetween(-0.9, 0.9)
+          );
+          coralPart.rotation.set(randomBetween(-0.3, 0.3), 0, randomBetween(-0.3, 0.3));
+        } else if (coralType === 1) {
+          coralPart = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.25, 0.4, randomBetween(1, 2.4), 8),
+            coralMaterial
+          );
+          coralPart.position.set(
+            randomBetween(-0.8, 0.8),
+            coralPart.geometry.parameters.height / 2,
+            randomBetween(-0.8, 0.8)
+          );
+        } else {
+          coralPart = new THREE.Mesh(
+            new THREE.IcosahedronGeometry(randomBetween(1, 1.6), 1),
+            coralMaterial
+          );
+          coralPart.position.y = 0.7;
+          coralPart.scale.y = 0.7;
+        }
+        coralGroup.add(coralPart);
+      }
 
-/* Giant clams */
-for(i=0;i<9;i++){
-  var cl=new THREE.Group(),c1=new THREE.Mesh(new THREE.SphereGeometry(.9,12,8),M(0xe8dcc0));c1.scale.set(1,.45,.8);cl.add(c1);
-  var lip=new THREE.Mesh(new THREE.TorusGeometry(.75,.14,6,16),M(0x2f5fc0));lip.rotation.x=Math.PI/2;lip.position.y=.3;lip.scale.set(1,.8,1);cl.add(lip);
-  a=R()*6.28;d=rr(5,38);cl.position.set(Math.cos(a)*d,0,Math.sin(a)*d);
-  cl.position.y=Math.sin(cl.position.x*.12)*1.2+Math.cos(-cl.position.z*.15)*1.2-.2;
-  cl.scale.setScalar(rr(.8,1.5));cl.rotation.y=R()*6;scene.add(tag(cl,"clam"));
-}
+      var angle = random() * 6.28;
+      var distance = randomBetween(4, 48);
+      coralGroup.position.set(
+        Math.cos(angle) * distance,
+        0,
+        Math.sin(angle) * distance
+      );
+      coralGroup.position.y =
+        Math.sin(coralGroup.position.x * 0.12) * 1.2 +
+        Math.cos(-coralGroup.position.z * 0.15) * 1.2 -
+        0.3;
+      scene.add(tag(coralGroup, "coral"));
+    }
 
-/* Trash */
-for(i=0;i<28;i++){
-  var tr=i%2?new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.9,8),new THREE.MeshLambertMaterial({color:0xcfe9ff,transparent:true,opacity:.8})):
-    new THREE.Mesh(new THREE.BoxGeometry(1,.02,.8),new THREE.MeshLambertMaterial({color:0xf2f2f2,transparent:true,opacity:.8,side:THREE.DoubleSide}));
-  tr.position.set(rr(-35,35),rr(1,22),rr(-35,35));tr.rotation.set(R()*3,R()*3,R()*3);tr.userData.sp=rr(.1,.4);
-  tr.visible=false;scene.add(tag(tr,"trash"));trash.push(tr);
-}
+    /* Seaweed */
+    for (i = 0; i < 70; i++) {
+      var plant = new THREE.Group();
+      var segments = [];
+      var currentSegment = plant;
+      var plantMaterial = makeMaterial(0x2f9e4f);
+      plantMaterial.userData = { base: new THREE.Color(0x2f9e4f) };
+      bleach.push(plantMaterial);
 
-/* Bubbles */
-var NB=220,bg=new THREE.BufferGeometry(),bp=new Float32Array(NB*3);
-for(i=0;i<NB;i++){bp[i*3]=rr(-40,40);bp[i*3+1]=rr(0,30);bp[i*3+2]=rr(-40,40);}
-bg.setAttribute("position",new THREE.BufferAttribute(bp,3));
-scene.add(new THREE.Points(bg,new THREE.PointsMaterial({color:0xdff6ff,size:.35,transparent:true,opacity:.65})));
+      for (j = 0; j < 5; j++) {
+        var segment = new THREE.Group();
+        var blade = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.09, 0.12, 1, 5),
+          plantMaterial
+        );
+        blade.position.y = 0.5;
+        segment.add(blade);
+        segment.position.y = j ? 1 : 0;
+        currentSegment.add(segment);
+        currentSegment = segment;
+        segments.push(segment);
+      }
 
-/* Camera orbit */
-var cam={th:.6,ph:1.35,r:34,tx:0,ty:8,tz:0};
-function placeCam(){camera.position.set(cam.tx+cam.r*Math.sin(cam.ph)*Math.sin(cam.th),cam.ty+cam.r*Math.cos(cam.ph),cam.tz+cam.r*Math.sin(cam.ph)*Math.cos(cam.th));camera.lookAt(cam.tx,cam.ty,cam.tz);}
-var drag=null,moved=0,pts={},pinch=0;
-canvas.addEventListener("pointerdown",function(e){canvas.setPointerCapture(e.pointerId);pts[e.pointerId]=[e.clientX,e.clientY];drag=[e.clientX,e.clientY];moved=0;});
-canvas.addEventListener("pointermove",function(e){
-  if(!pts[e.pointerId])return;
-  var ids=Object.keys(pts);pts[e.pointerId]=[e.clientX,e.clientY];
-  if(ids.length>1){var a=pts[ids[0]],b=pts[ids[1]],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.r=Math.min(50,Math.max(6,cam.r*pinch/d));pinch=d;moved=99;return;}
-  var dx=e.clientX-drag[0],dy=e.clientY-drag[1];drag=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
-  cam.th-=dx*.005;cam.ph=Math.min(1.55,Math.max(.3,cam.ph-dy*.005));
-});
-function up(e){
-  var wasTap=moved<6&&Object.keys(pts).length==1;delete pts[e.pointerId];pinch=0;
-  if(wasTap)select(e);
-}
-canvas.addEventListener("pointerup",up);canvas.addEventListener("pointercancel",function(e){delete pts[e.pointerId];pinch=0;});
-canvas.addEventListener("wheel",function(e){e.preventDefault();cam.r=Math.min(50,Math.max(6,cam.r*(1+e.deltaY*.001)));},{passive:false});
+      var plantAngle = random() * 6.28;
+      var plantDistance = randomBetween(3, 50);
+      plant.position.set(
+        Math.cos(plantAngle) * plantDistance,
+        0,
+        Math.sin(plantAngle) * plantDistance
+      );
+      plant.position.y =
+        Math.sin(plant.position.x * 0.12) * 1.2 +
+        Math.cos(-plant.position.z * 0.15) * 1.2 -
+        0.3;
+      plant.scale.setScalar(randomBetween(0.8, 1.8));
+      plant.userData.segs = segments;
+      plant.userData.ph = random() * 6;
+      plants.push(plant);
+      scene.add(tag(plant, "kelp"));
+    }
 
-/* Selection */
-var ray=new THREE.Raycaster(),$=function(i){return document.getElementById(i);};
-function select(e){
-  var v=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
-  ray.setFromCamera(v,camera);
-  var vis=pick.filter(function(o){return o.visible;});
-  var hit=ray.intersectObjects(vis,true)[0];if(!hit)return;
-  var o=hit.object;while(o&&!o.userData.key)o=o.parent;if(!o)return;
-  var d=INFO[o.userData.key];$("iname").textContent=d[0];$("itag").textContent=d[1];$("ifact").textContent=d[2];$("itip").textContent="What you can do: "+d[3];
-  $("info").style.display="block";
-}
-$("x").onclick=function(){$("info").style.display="none";};
+    /* Fish */
+    function makeFish(color, key, scale) {
+      var fishModel = new THREE.Group();
+      var material = makeMaterial(color);
+      var body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 8), material);
+      body.scale.set(0.55, 0.85, 1.5);
+      fishModel.add(body);
 
-/* Pollution */
-var pol=0,tgt=0;
-var STATES=[[25,"Healthy reef","Clear water, vibrant coral and plenty of fish."],[55,"Stressed reef","Water is clouding and corals are starting to bleach."],[80,"Degraded reef","Fish are leaving, and debris is piling up."],[101,"Dead zone","Bleached coral and murky water: few species can survive here."]];
-$("poll").addEventListener("input",function(e){tgt=e.target.value/100;$("pv").textContent=e.target.value;});
-function applyPollution(){
-  scene.background.copy(CLEAN).lerp(DIRTY,pol);scene.fog.color.copy(scene.background);scene.fog.density=.016+pol*.03;
-  var white=new THREE.Color(0xe9e6da),brown=new THREE.Color(0x6b5a30),c=new THREE.Color();
-  bleach.forEach(function(m){c.copy(m.userData.base);if(m.color.g>0&&m.userData.base.getHex()==0x2f9e4f)c.lerp(brown,pol);else c.lerp(white,Math.min(1,pol*1.25));m.color.copy(c);});
-  fish.forEach(function(f){f.visible=f.userData.idx<1-pol*.8;});whale.visible=pol<.85;
-  trash.forEach(function(t,i){t.visible=i<pol*trash.length;});
-  var pct=pol*100,s=STATES.find(function(x){return pct<x[0];});$("state").textContent=s[1];$("tip").textContent=s[2];
-}
-applyPollution();
+      var tailPivot = new THREE.Group();
+      tailPivot.position.z = -0.7;
+      var tail = new THREE.Mesh(
+        new THREE.ConeGeometry(0.4, 0.7, 4),
+        material
+      );
+      tail.rotation.x = Math.PI / 2;
+      tail.position.z = -0.3;
+      tailPivot.add(tail);
+      fishModel.add(tailPivot);
 
-/* Resize */
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();}
-addEventListener("resize",resize);resize();
+      var fin = new THREE.Mesh(new THREE.ConeGeometry(0.25, 0.6, 3), material);
+      fin.position.set(0, 0.55, -0.1);
+      fin.rotation.x = -0.4;
+      fishModel.add(fin);
 
-/* Animate */
-var clock=new THREE.Clock(),tmp=new THREE.Vector3();
-var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function loop(){
-  requestAnimationFrame(loop);
-  var dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
-  if(Math.abs(pol-tgt)>.002){pol+=(tgt-pol)*.08;applyPollution();}
-  if(!drag&&!reduce)cam.th+=dt*.03;
-  placeCam();
-  fish.forEach(function(f){
-    var u=f.userData;if(!f.visible)return;
-    tmp.copy(u.target).sub(f.position);
-    if(tmp.length()<3)u.target.set(rr(-38,38),rr(3,22),rr(-38,38));
-    u.vel.lerp(tmp.normalize(),dt*1.2).normalize();
-    f.position.addScaledVector(u.vel,u.sp*dt);
-    f.lookAt(tmp.copy(f.position).add(u.vel));
-    if(u.tail)u.tail.rotation.y=Math.sin(t*9+u.ph)*.5;
-    if(u.blenderModel)u.blenderModel.rotation.y=Math.sin(t*9+u.ph)*.035;
-  });
-  jellies.forEach(function(j){var u=j.userData;j.position.y=u.base+Math.sin(t*.5+u.ph)*2.5;j.position.x+=Math.sin(t*.2+u.ph)*.01;var s=1+Math.sin(t*2.2+u.ph)*.12;u.bell.scale.set(1/s,s,1/s);});
-  var ta=t*.12;turtle.position.set(Math.cos(ta)*24,9+Math.sin(t*.4)*1.5,Math.sin(ta)*24);
-  turtle.lookAt(tmp.set(Math.cos(ta+.05)*24,turtle.position.y,Math.sin(ta+.05)*24));
-  flips.forEach(function(f){f.rotation.z=Math.sin(t*2)*.5*f.userData.s;});
-  var wa=-t*.07;whale.position.set(Math.cos(wa)*32,13+Math.sin(t*.3)*1.5,Math.sin(wa)*32);
-  whale.lookAt(tmp.set(Math.cos(wa-.05)*32,whale.position.y,Math.sin(wa-.05)*32));wt.rotation.y=Math.sin(t*1.5)*.25;
-  plants.forEach(function(p){p.userData.segs.forEach(function(s,k){s.rotation.z=Math.sin(t*1.2+p.userData.ph+k*.5)*.12;s.rotation.x=Math.cos(t*.9+p.userData.ph+k*.4)*.1;});});
-  rays.forEach(function(r){r.material.opacity=(.05+Math.sin(t*.6+r.userData.ph)*.03)*(1-pol*.8);});
-  var a=bg.attributes.position.array;for(var i=0;i<NB;i++){a[i*3+1]+=dt*(1+(i%5)*.3);a[i*3]+=Math.sin(t+i)*.004;if(a[i*3+1]>30)a[i*3+1]=0;}
-  bg.attributes.position.needsUpdate=true;
-  trash.forEach(function(x){if(x.visible){x.rotation.x+=dt*x.userData.sp;x.rotation.y+=dt*x.userData.sp;}});
-  renderer.render(scene,camera);
-}
-loop();
+      [-1, 1].forEach(function (side) {
+        var eye = new THREE.Mesh(
+          new THREE.SphereGeometry(0.07, 6, 6),
+          new THREE.MeshBasicMaterial({ color: 0x111111 })
+        );
+        eye.position.set(side * 0.25, 0.12, 0.55);
+        fishModel.add(eye);
+      });
+
+      fishModel.scale.setScalar(scale);
+      fishModel.userData = {
+        tail: tailPivot,
+        vel: new THREE.Vector3(randomBetween(-1, 1), 0, randomBetween(-1, 1)).normalize(),
+        target: new THREE.Vector3(),
+        sp: randomBetween(2.2, 3.6) * (1.5 / (1.2 + scale)),
+        ph: random() * 6
+      };
+      fishModel.userData.target.set(
+        randomBetween(-35, 35),
+        randomBetween(3, 20),
+        randomBetween(-35, 35)
+      );
+      fishModel.position.set(
+        randomBetween(-30, 30),
+        randomBetween(3, 20),
+        randomBetween(-30, 30)
+      );
+
+      scene.add(tag(fishModel, key));
+      fish.push(fishModel);
+      if (key === "clown") clownfish.push(fishModel);
+      if (key === "newfish") newfish.push(fishModel);
+      return fishModel;
+    }
+
+    for (i = 0; i < 24; i++) makeFish(0xff7a1a, "clown", 0.7);
+    for (i = 0; i < 20; i++) makeFish(0x2a6bff, "tang", 0.9);
+    for (i = 0; i < 18; i++) makeFish(0xffd400, "yellow", 0.8);
+    for (i = 0; i < 10; i++) makeFish(0xff7a1a, "newfish", 0.8);
+    fish.forEach(function (fishModel, index) {
+      fishModel.userData.idx = index / fish.length;
+    });
+
+    function addModelToFish(modelPath, fishGroup, hiddenObjectName, color) {
+      new THREE.GLTFLoader().load(
+        modelPath,
+        function (gltf) {
+          var model = gltf.scene;
+          model.traverse(function (object) {
+            if (object.name === hiddenObjectName) {
+              object.visible = false;
+            }
+            if (color && object.isMesh) {
+              object.material = object.material.clone();
+              object.material.color.set(color);
+            }
+          });
+
+          var bounds = new THREE.Box3().setFromObject(model);
+          var size = bounds.getSize(new THREE.Vector3());
+          var center = bounds.getCenter(new THREE.Vector3());
+          var scale = 2.1 / Math.max(size.x, size.y, size.z);
+          model.scale.setScalar(scale);
+          model.position.set(
+            -center.x * scale,
+            -center.y * scale,
+            -center.z * scale
+          );
+
+          fishGroup.forEach(function (fishModel) {
+            fishModel.clear();
+            var instance = model.clone(true);
+            fishModel.add(instance);
+            fishModel.userData.tail = null;
+            fishModel.userData.blenderModel = instance;
+          });
+        },
+        undefined,
+        function (error) {
+          console.error("Could not load " + modelPath + ":", error);
+        }
+      );
+    }
+
+    addModelToFish("Clownfish.glb", clownfish, "Clownfish_Quad", 0xff7a1a);
+    addModelToFish("Fish.glb", newfish, "Fish_Quad");
+
+    /* Jellyfish */
+    var jellies = [];
+    for (i = 0; i < 8; i++) {
+      var jellyfish = new THREE.Group();
+      var jellyfishMaterial = new THREE.MeshPhongMaterial({
+        color: 0xff9ee0,
+        emissive: 0x6a2a66,
+        transparent: true,
+        opacity: 0.7,
+        shininess: 80
+      });
+      var bell = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+        jellyfishMaterial
+      );
+      jellyfish.add(bell);
+
+      for (j = 0; j < 8; j++) {
+        var tentacle = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.03, 0.02, 2.4, 4),
+          jellyfishMaterial
+        );
+        var tentacleAngle = (j / 8) * 6.28;
+        tentacle.position.set(
+          Math.cos(tentacleAngle) * 0.6,
+          -1.2,
+          Math.sin(tentacleAngle) * 0.6
+        );
+        jellyfish.add(tentacle);
+      }
+
+      jellyfish.position.set(
+        randomBetween(-30, 30),
+        randomBetween(8, 22),
+        randomBetween(-30, 30)
+      );
+      jellyfish.userData = {
+        bell: bell,
+        ph: random() * 6,
+        base: jellyfish.position.y
+      };
+      scene.add(tag(jellyfish, "jelly"));
+      jellies.push(jellyfish);
+    }
+
+    /* Sea turtle */
+    var turtle = new THREE.Group();
+    var turtleMaterial = makeMaterial(0x4f7a3a);
+    var flipperMaterial = makeMaterial(0x9aa86a);
+    var shell = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 14, 10),
+      turtleMaterial
+    );
+    shell.scale.set(1.1, 0.5, 1.5);
+    turtle.add(shell);
+
+    var head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.4, 10, 8),
+      flipperMaterial
+    );
+    head.position.set(0, 0.05, 1.7);
+    turtle.add(head);
+
+    var flippers = [];
+    [[-1, 0.8], [1, 0.8], [-1, -0.8], [1, -0.8]].forEach(function (offset) {
+      var flipperPivot = new THREE.Group();
+      var flipper = new THREE.Mesh(
+        new THREE.BoxGeometry(1.3, 0.12, 0.5),
+        flipperMaterial
+      );
+      flipper.position.x = offset[0] * 0.65;
+      flipperPivot.add(flipper);
+      flipperPivot.position.set(offset[0] * 0.9, -0.1, offset[1]);
+      flipperPivot.userData.s = offset[0];
+      turtle.add(flipperPivot);
+      flippers.push(flipperPivot);
+    });
+    turtle.scale.setScalar(1.5);
+    scene.add(tag(turtle, "turtle"));
+
+    /* Whale shark */
+    var whale = new THREE.Group();
+    var whaleMaterial = makeMaterial(0x4a6a86);
+    var whaleBody = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 16, 12),
+      whaleMaterial
+    );
+    whaleBody.scale.set(1.3, 1, 4.2);
+    whale.add(whaleBody);
+
+    var whaleTail = new THREE.Group();
+    whaleTail.position.z = -3.8;
+    var tailFin = new THREE.Mesh(
+      new THREE.ConeGeometry(1, 2.4, 4),
+      whaleMaterial
+    );
+    tailFin.rotation.x = Math.PI / 2;
+    tailFin.position.z = -1;
+    whaleTail.add(tailFin);
+    whale.add(whaleTail);
+
+    var dorsalFin = new THREE.Mesh(
+      new THREE.ConeGeometry(0.5, 1.4, 3),
+      whaleMaterial
+    );
+    dorsalFin.position.set(0, 1.1, 0);
+    dorsalFin.rotation.x = -0.3;
+    whale.add(dorsalFin);
+
+    [-1, 1].forEach(function (side) {
+      var pectoralFin = new THREE.Mesh(
+        new THREE.BoxGeometry(2, 0.12, 1),
+        whaleMaterial
+      );
+      pectoralFin.position.set(side * 1.6, -0.3, 1);
+      pectoralFin.rotation.z = side * -0.2;
+      whale.add(pectoralFin);
+    });
+
+    var spotMaterial = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    for (i = 0; i < 40; i++) {
+      var spot = new THREE.Mesh(
+        new THREE.SphereGeometry(0.1, 6, 6),
+        spotMaterial
+      );
+      var spotX = randomBetween(-0.9, 0.9);
+      var spotZ = randomBetween(-2.5, 2.5);
+      var spotY = Math.sqrt(
+        Math.max(
+          0,
+          1 - Math.pow(spotZ / 4.2, 2) - Math.pow(spotX / 1.3, 2)
+        )
+      );
+      spot.position.set(spotX, spotY, spotZ);
+      whale.add(spot);
+    }
+    whale.scale.setScalar(1.2);
+    scene.add(tag(whale, "whale"));
+
+    /* Giant clams */
+    for (i = 0; i < 9; i++) {
+      var clam = new THREE.Group();
+      var clamBody = new THREE.Mesh(
+        new THREE.SphereGeometry(0.9, 12, 8),
+        makeMaterial(0xe8dcc0)
+      );
+      clamBody.scale.set(1, 0.45, 0.8);
+      clam.add(clamBody);
+
+      var clamLip = new THREE.Mesh(
+        new THREE.TorusGeometry(0.75, 0.14, 6, 16),
+        makeMaterial(0x2f5fc0)
+      );
+      clamLip.rotation.x = Math.PI / 2;
+      clamLip.position.y = 0.3;
+      clamLip.scale.set(1, 0.8, 1);
+      clam.add(clamLip);
+
+      var clamAngle = random() * 6.28;
+      var clamDistance = randomBetween(5, 38);
+      clam.position.set(
+        Math.cos(clamAngle) * clamDistance,
+        0,
+        Math.sin(clamAngle) * clamDistance
+      );
+      clam.position.y =
+        Math.sin(clam.position.x * 0.12) * 1.2 +
+        Math.cos(-clam.position.z * 0.15) * 1.2 -
+        0.2;
+      clam.scale.setScalar(randomBetween(0.8, 1.5));
+      clam.rotation.y = random() * 6;
+      scene.add(tag(clam, "clam"));
+    }
+
+    /* Trash */
+    for (i = 0; i < 28; i++) {
+      var debris = i % 2
+        ? new THREE.Mesh(
+            new THREE.CylinderGeometry(0.18, 0.18, 0.9, 8),
+            new THREE.MeshLambertMaterial({
+              color: 0xcfe9ff,
+              transparent: true,
+              opacity: 0.8
+            })
+          )
+        : new THREE.Mesh(
+            new THREE.BoxGeometry(1, 0.02, 0.8),
+            new THREE.MeshLambertMaterial({
+              color: 0xf2f2f2,
+              transparent: true,
+              opacity: 0.8,
+              side: THREE.DoubleSide
+            })
+          );
+      debris.position.set(
+        randomBetween(-35, 35),
+        randomBetween(1, 22),
+        randomBetween(-35, 35)
+      );
+      debris.rotation.set(random() * 3, random() * 3, random() * 3);
+      debris.userData.sp = randomBetween(0.1, 0.4);
+      debris.visible = false;
+      scene.add(tag(debris, "trash"));
+      trash.push(debris);
+    }
+
+    /* Bubbles */
+    var bubbleCount = 220;
+    var bubbleGeometry = new THREE.BufferGeometry();
+    var bubblePositions = new Float32Array(bubbleCount * 3);
+    for (i = 0; i < bubbleCount; i++) {
+      bubblePositions[i * 3] = randomBetween(-40, 40);
+      bubblePositions[i * 3 + 1] = randomBetween(0, 30);
+      bubblePositions[i * 3 + 2] = randomBetween(-40, 40);
+    }
+    bubbleGeometry.setAttribute(
+      "position",
+      new THREE.BufferAttribute(bubblePositions, 3)
+    );
+    scene.add(
+      new THREE.Points(
+        bubbleGeometry,
+        new THREE.PointsMaterial({
+          color: 0xdff6ff,
+          size: 0.35,
+          transparent: true,
+          opacity: 0.65
+        })
+      )
+    );
+
+    /* Camera controls */
+    var cameraOrbit = {
+      theta: 0.6,
+      phi: 1.35,
+      radius: 34,
+      targetX: 0,
+      targetY: 8,
+      targetZ: 0
+    };
+
+    function placeOrbitCamera() {
+      camera.position.set(
+        cameraOrbit.targetX +
+          cameraOrbit.radius *
+            Math.sin(cameraOrbit.phi) *
+            Math.sin(cameraOrbit.theta),
+        cameraOrbit.targetY + cameraOrbit.radius * Math.cos(cameraOrbit.phi),
+        cameraOrbit.targetZ +
+          cameraOrbit.radius *
+            Math.sin(cameraOrbit.phi) *
+            Math.cos(cameraOrbit.theta)
+      );
+      camera.lookAt(
+        cameraOrbit.targetX,
+        cameraOrbit.targetY,
+        cameraOrbit.targetZ
+      );
+    }
+
+    var diving = false;
+    var diver = { x: 0, y: 9, z: 26, yaw: 0, pitch: 0 };
+    var keys = {};
+    var drag = null;
+    var moved = 0;
+    var pointers = {};
+    var pinchDistance = 0;
+
+    function placeDiveCamera() {
+      camera.position.set(diver.x, diver.y, diver.z);
+      camera.rotation.order = "YXZ";
+      camera.rotation.set(diver.pitch, diver.yaw, 0);
+    }
+
+    function moveDiver(deltaTime) {
+      var forward =
+        (keys.w || keys.ArrowUp ? 1 : 0) -
+        (keys.s || keys.ArrowDown ? 1 : 0);
+      var side =
+        (keys.d || keys.ArrowRight ? 1 : 0) -
+        (keys.a || keys.ArrowLeft ? 1 : 0);
+      var vertical =
+        (keys.e || keys[" "] ? 1 : 0) -
+        (keys.q || keys.Shift ? 1 : 0);
+      var movementLength = Math.hypot(forward, side, vertical);
+
+      if (!movementLength) {
+        return;
+      }
+
+      var speed = 8;
+      forward /= movementLength;
+      side /= movementLength;
+      vertical /= movementLength;
+      diver.x +=
+        (-Math.sin(diver.yaw) * forward +
+          Math.cos(diver.yaw) * side) *
+        speed *
+        deltaTime;
+      diver.z +=
+        (-Math.cos(diver.yaw) * forward -
+          Math.sin(diver.yaw) * side) *
+        speed *
+        deltaTime;
+      diver.y = Math.max(2, Math.min(27, diver.y + vertical * speed * deltaTime));
+      diver.x = Math.max(-65, Math.min(65, diver.x));
+      diver.z = Math.max(-65, Math.min(65, diver.z));
+    }
+
+    function setDiveMode(enabled) {
+      diving = enabled;
+      keys = {};
+      drag = null;
+      $("dive").textContent = diving ? "Return to overview" : "Dive in";
+      $("dive").setAttribute("aria-pressed", String(diving));
+      $("hint").textContent = diving
+        ? "WASD or arrow keys to swim, Q/E to descend or rise, drag to look, click marine life to learn."
+        : "Drag to look around, scroll or pinch to zoom, and click marine life to learn about it.";
+
+      if (!diving) {
+        placeOrbitCamera();
+      }
+    }
+
+    $("dive").addEventListener("click", function () {
+      setDiveMode(!diving);
+    });
+
+    addEventListener("keydown", function (event) {
+      if (!diving || event.target.matches("input")) {
+        return;
+      }
+
+      var key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      var movementKeys = [
+        "w",
+        "a",
+        "s",
+        "d",
+        "ArrowUp",
+        "ArrowDown",
+        "ArrowLeft",
+        "ArrowRight",
+        " ",
+        "q",
+        "e",
+        "Shift"
+      ];
+      if (movementKeys.indexOf(key) !== -1) {
+        keys[key] = true;
+        event.preventDefault();
+      }
+    });
+
+    addEventListener("keyup", function (event) {
+      var key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      keys[key] = false;
+    });
+
+    addEventListener("blur", function () {
+      keys = {};
+    });
+
+    canvas.addEventListener("pointerdown", function (event) {
+      canvas.setPointerCapture(event.pointerId);
+      pointers[event.pointerId] = [event.clientX, event.clientY];
+      drag = [event.clientX, event.clientY];
+      moved = 0;
+    });
+
+    canvas.addEventListener("pointermove", function (event) {
+      if (!pointers[event.pointerId]) {
+        return;
+      }
+
+      var pointerIds = Object.keys(pointers);
+      pointers[event.pointerId] = [event.clientX, event.clientY];
+
+      if (pointerIds.length > 1) {
+        var firstPointer = pointers[pointerIds[0]];
+        var secondPointer = pointers[pointerIds[1]];
+        var distance = Math.hypot(
+          firstPointer[0] - secondPointer[0],
+          firstPointer[1] - secondPointer[1]
+        );
+        if (pinchDistance) {
+          cameraOrbit.radius = Math.min(
+            50,
+            Math.max(6, (cameraOrbit.radius * pinchDistance) / distance)
+          );
+        }
+        pinchDistance = distance;
+        moved = 99;
+        return;
+      }
+
+      var deltaX = event.clientX - drag[0];
+      var deltaY = event.clientY - drag[1];
+      drag = [event.clientX, event.clientY];
+      moved += Math.abs(deltaX) + Math.abs(deltaY);
+
+      if (diving) {
+        diver.yaw -= deltaX * 0.004;
+        diver.pitch = Math.max(
+          -1.35,
+          Math.min(1.35, diver.pitch - deltaY * 0.004)
+        );
+      } else {
+        cameraOrbit.theta -= deltaX * 0.005;
+        cameraOrbit.phi = Math.min(
+          1.55,
+          Math.max(0.3, cameraOrbit.phi - deltaY * 0.005)
+        );
+      }
+    });
+
+    function handlePointerUp(event) {
+      var wasTap = moved < 6 && Object.keys(pointers).length === 1;
+      delete pointers[event.pointerId];
+      pinchDistance = 0;
+      drag = null;
+
+      if (wasTap) {
+        selectObject(event);
+      }
+    }
+
+    canvas.addEventListener("pointerup", handlePointerUp);
+    canvas.addEventListener("pointercancel", function (event) {
+      delete pointers[event.pointerId];
+      pinchDistance = 0;
+      drag = null;
+    });
+    canvas.addEventListener(
+      "wheel",
+      function (event) {
+        event.preventDefault();
+        cameraOrbit.radius = Math.min(
+          50,
+          Math.max(6, cameraOrbit.radius * (1 + event.deltaY * 0.001))
+        );
+      },
+      { passive: false }
+    );
+
+    /* Object selection */
+    var raycaster = new THREE.Raycaster();
+
+    function selectObject(event) {
+      var pointer = new THREE.Vector2(
+        (event.clientX / innerWidth) * 2 - 1,
+        -(event.clientY / innerHeight) * 2 + 1
+      );
+      raycaster.setFromCamera(pointer, camera);
+
+      var visibleObjects = pick.filter(function (object) {
+        return object.visible;
+      });
+      var hit = raycaster.intersectObjects(visibleObjects, true)[0];
+      if (!hit) {
+        return;
+      }
+
+      var selectedObject = hit.object;
+      while (selectedObject && !selectedObject.userData.key) {
+        selectedObject = selectedObject.parent;
+      }
+      if (!selectedObject) {
+        return;
+      }
+
+      var info = INFO[selectedObject.userData.key];
+      $("iname").textContent = info[0];
+      $("itag").textContent = info[1];
+      $("ifact").textContent = info[2];
+      $("itip").textContent = "What you can do: " + info[3];
+      $("info").style.display = "block";
+    }
+
+    $("x").onclick = function () {
+      $("info").style.display = "none";
+    };
+
+    /* Pollution effects */
+    var pollution = 0;
+    var pollutionTarget = 0;
+    var reefStates = [
+      [25, "Healthy reef", "Clear water, vibrant coral and plenty of fish."],
+      [
+        55,
+        "Stressed reef",
+        "Water is clouding and corals are starting to bleach."
+      ],
+      [80, "Degraded reef", "Fish are leaving, and debris is piling up."],
+      [
+        101,
+        "Dead zone",
+        "Bleached coral and murky water: few species can survive here."
+      ]
+    ];
+
+    $("poll").addEventListener("input", function (event) {
+      pollutionTarget = event.target.value / 100;
+      $("pv").textContent = event.target.value;
+    });
+
+    function applyPollution() {
+      scene.background.copy(CLEAN).lerp(DIRTY, pollution);
+      scene.fog.color.copy(scene.background);
+      scene.fog.density = 0.016 + pollution * 0.03;
+
+      var bleachedColor = new THREE.Color(0xe9e6da);
+      var brownColor = new THREE.Color(0x6b5a30);
+      var color = new THREE.Color();
+      bleach.forEach(function (material) {
+        color.copy(material.userData.base);
+        if (
+          material.color.g > 0 &&
+          material.userData.base.getHex() === 0x2f9e4f
+        ) {
+          color.lerp(brownColor, pollution);
+        } else {
+          color.lerp(bleachedColor, Math.min(1, pollution * 1.25));
+        }
+        material.color.copy(color);
+      });
+
+      fish.forEach(function (fishModel) {
+        fishModel.visible = fishModel.userData.idx < 1 - pollution * 0.8;
+      });
+      whale.visible = pollution < 0.85;
+      trash.forEach(function (item, index) {
+        item.visible = index < pollution * trash.length;
+      });
+
+      var percentage = pollution * 100;
+      var state = reefStates.find(function (reefState) {
+        return percentage < reefState[0];
+      });
+      $("state").textContent = state[1];
+      $("tip").textContent = state[2];
+    }
+    applyPollution();
+
+    /* Resize */
+    function resize() {
+      renderer.setSize(innerWidth, innerHeight, false);
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    addEventListener("resize", resize);
+    resize();
+
+    /* Animation */
+    var clock = new THREE.Clock();
+    var tempVector = new THREE.Vector3();
+    var reduceMotion = matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      var deltaTime = Math.min(clock.getDelta(), 0.05);
+      var elapsedTime = clock.elapsedTime;
+
+      if (Math.abs(pollution - pollutionTarget) > 0.002) {
+        pollution += (pollutionTarget - pollution) * 0.08;
+        applyPollution();
+      }
+
+      if (diving) {
+        moveDiver(deltaTime);
+        placeDiveCamera();
+      } else {
+        if (!drag && !reduceMotion) {
+          cameraOrbit.theta += deltaTime * 0.03;
+        }
+        placeOrbitCamera();
+      }
+
+      fish.forEach(function (fishModel) {
+        var userData = fishModel.userData;
+        if (!fishModel.visible) {
+          return;
+        }
+
+        tempVector.copy(userData.target).sub(fishModel.position);
+        if (tempVector.length() < 3) {
+          userData.target.set(
+            randomBetween(-38, 38),
+            randomBetween(3, 22),
+            randomBetween(-38, 38)
+          );
+        }
+        userData.vel.lerp(tempVector.normalize(), deltaTime * 1.2).normalize();
+        fishModel.position.addScaledVector(userData.vel, userData.sp * deltaTime);
+        fishModel.lookAt(tempVector.copy(fishModel.position).add(userData.vel));
+
+        if (userData.tail) {
+          userData.tail.rotation.y =
+            Math.sin(elapsedTime * 9 + userData.ph) * 0.5;
+        }
+        if (userData.blenderModel) {
+          userData.blenderModel.rotation.y =
+            Math.sin(elapsedTime * 9 + userData.ph) * 0.035;
+        }
+      });
+
+      jellies.forEach(function (jellyfish) {
+        var userData = jellyfish.userData;
+        jellyfish.position.y =
+          userData.base + Math.sin(elapsedTime * 0.5 + userData.ph) * 2.5;
+        jellyfish.position.x +=
+          Math.sin(elapsedTime * 0.2 + userData.ph) * 0.01;
+        var scale = 1 + Math.sin(elapsedTime * 2.2 + userData.ph) * 0.12;
+        userData.bell.scale.set(1 / scale, scale, 1 / scale);
+      });
+
+      var turtleAngle = elapsedTime * 0.12;
+      turtle.position.set(
+        Math.cos(turtleAngle) * 24,
+        9 + Math.sin(elapsedTime * 0.4) * 1.5,
+        Math.sin(turtleAngle) * 24
+      );
+      turtle.lookAt(
+        tempVector.set(
+          Math.cos(turtleAngle + 0.05) * 24,
+          turtle.position.y,
+          Math.sin(turtleAngle + 0.05) * 24
+        )
+      );
+      flippers.forEach(function (flipper) {
+        flipper.rotation.z =
+          Math.sin(elapsedTime * 2) * 0.5 * flipper.userData.s;
+      });
+
+      var whaleAngle = -elapsedTime * 0.07;
+      whale.position.set(
+        Math.cos(whaleAngle) * 32,
+        13 + Math.sin(elapsedTime * 0.3) * 1.5,
+        Math.sin(whaleAngle) * 32
+      );
+      whale.lookAt(
+        tempVector.set(
+          Math.cos(whaleAngle - 0.05) * 32,
+          whale.position.y,
+          Math.sin(whaleAngle - 0.05) * 32
+        )
+      );
+      whaleTail.rotation.y = Math.sin(elapsedTime * 1.5) * 0.25;
+
+      plants.forEach(function (plant) {
+        plant.userData.segs.forEach(function (segment, index) {
+          segment.rotation.z =
+            Math.sin(
+              elapsedTime * 1.2 + plant.userData.ph + index * 0.5
+            ) * 0.12;
+          segment.rotation.x =
+            Math.cos(
+              elapsedTime * 0.9 + plant.userData.ph + index * 0.4
+            ) * 0.1;
+        });
+      });
+
+      rays.forEach(function (ray) {
+        ray.material.opacity =
+          (0.05 + Math.sin(elapsedTime * 0.6 + ray.userData.ph) * 0.03) *
+          (1 - pollution * 0.8);
+      });
+
+      var positions = bubbleGeometry.attributes.position.array;
+      for (i = 0; i < bubbleCount; i++) {
+        positions[i * 3 + 1] += deltaTime * (1 + (i % 5) * 0.3);
+        positions[i * 3] += Math.sin(elapsedTime + i) * 0.004;
+        if (positions[i * 3 + 1] > 30) {
+          positions[i * 3 + 1] = 0;
+        }
+      }
+      bubbleGeometry.attributes.position.needsUpdate = true;
+
+      trash.forEach(function (item) {
+        if (item.visible) {
+          item.rotation.x += deltaTime * item.userData.sp;
+          item.rotation.y += deltaTime * item.userData.sp;
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
 })();
 </script>
 </body>
