@@ -1,4 +1,20 @@
 <!DOCTYPE html>
+<!--
+  Virtual Reef (SDG 14: Life Below Water)
+  A 3D reef you can explore, with a pollution slider that shows what
+  pollution does to marine life.
+
+  Needs these files in the same folder:
+    Clownfish.glb, Fish.glb, SandTextureTile.jpg
+
+  Layout of the script below:
+    1. Scene, lights and seabed
+    2. Reef objects (coral, seaweed, fish, animals, trash, bubbles)
+    3. Camera controls and clicking on objects
+    4. Pollution slider
+    5. Sound
+    6. Animation loop
+-->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -98,7 +114,25 @@ canvas:active {
   cursor: pointer;
 }
 
-#dive:focus-visible {
+#sound {
+  margin-top: 9px;
+  margin-left: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font: 700 0.85rem "Trebuchet MS", "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+#sound[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+
+#dive:focus-visible,
+#sound:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
 }
@@ -201,6 +235,7 @@ canvas:active {
       Sebastian Duran.
     </p>
     <button id="dive" type="button" aria-pressed="false">Dive in</button>
+    <button id="sound" type="button" aria-pressed="false" title="Toggle sound (M)">Sound: off</button>
   </div>
   <div class="panel" id="info">
     <button id="x" aria-label="Close">×</button>
@@ -249,7 +284,8 @@ canvas:active {
     sun.position.set(10, 40, 10);
     scene.add(sun);
 
-    /* Seabed */
+    // ---------- Seabed ----------
+    // Flat plane that we bend into gentle dunes using sine waves
     var seabedGeometry = new THREE.PlaneGeometry(160, 160, 60, 60);
     var seabedPositions = seabedGeometry.attributes.position;
     for (var i = 0; i < seabedPositions.count; i++) {
@@ -263,6 +299,7 @@ canvas:active {
     }
     seabedGeometry.computeVertexNormals();
 
+    // Plain sand colour is used until the texture finishes loading
     var sand = new THREE.Mesh(
       seabedGeometry,
       new THREE.MeshLambertMaterial({ color: 0xd9c58f })
@@ -270,22 +307,28 @@ canvas:active {
     sand.rotation.x = -Math.PI / 2;
     scene.add(sand);
 
+    // SandTextureTile.jpg is a small seamless piece of sand, so we repeat it
+    // across the seabed instead of stretching one photo over 160 x 160 units.
+    // One tile covers about 8 x 4 units.
     new THREE.TextureLoader().load(
-      "SandTexture.jpg",
+      "SandTextureTile.jpg",
       function (texture) {
         texture.encoding = THREE.sRGBEncoding;
-        texture.repeat.y = 0.6;
+        texture.wrapS = THREE.RepeatWrapping;
+        texture.wrapT = THREE.RepeatWrapping;
+        texture.repeat.set(20, 40);
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
         sand.material.map = texture;
         sand.material.color.set(0xffffff);
         sand.material.needsUpdate = true;
       },
       undefined,
       function (error) {
-        console.error("Could not load SandTexture.jpg:", error);
+        console.error("Could not load SandTextureTile.jpg:", error);
       }
     );
 
-    /* Surface and light rays */
+    // ---------- Water surface and light rays ----------
     var surface = new THREE.Mesh(
       new THREE.PlaneGeometry(200, 200),
       new THREE.MeshBasicMaterial({
@@ -320,7 +363,7 @@ canvas:active {
       rays.push(ray);
     }
 
-    /* Information shown when an object is selected */
+    // ---------- Facts shown in the info box when you click something ----------
     var INFO = {
       coral: [
         "Coral colony",
@@ -390,7 +433,7 @@ canvas:active {
       ]
     };
 
-    /* Shared object helpers and scene collections */
+    // ---------- Helpers and lists used by the objects below ----------
     var pick = [];
     var bleach = [];
     var plants = [];
@@ -409,7 +452,7 @@ canvas:active {
       return new THREE.MeshLambertMaterial({ color: color });
     }
 
-    /* Corals */
+    // ---------- Corals ----------
     var coralColors = [
       0xff5d8f, 0xff8a3d, 0xb05cff, 0xffd23f, 0xff6b6b, 0x4ad6c2
     ];
@@ -474,7 +517,7 @@ canvas:active {
       scene.add(tag(coralGroup, "coral"));
     }
 
-    /* Seaweed */
+    // ---------- Seaweed ----------
     for (i = 0; i < 70; i++) {
       var plant = new THREE.Group();
       var segments = [];
@@ -515,7 +558,7 @@ canvas:active {
       scene.add(tag(plant, "kelp"));
     }
 
-    /* Fish */
+    // ---------- Fish ----------
     function makeFish(color, key, scale) {
       var fishModel = new THREE.Group();
       var material = makeMaterial(color);
@@ -626,7 +669,7 @@ canvas:active {
     addModelToFish("Clownfish.glb", clownfish, "Clownfish_Quad", 0xff7a1a);
     addModelToFish("Fish.glb", newfish, "Fish_Quad");
 
-    /* Jellyfish */
+    // ---------- Jellyfish ----------
     var jellies = [];
     for (i = 0; i < 8; i++) {
       var jellyfish = new THREE.Group();
@@ -671,7 +714,7 @@ canvas:active {
       jellies.push(jellyfish);
     }
 
-    /* Sea turtle */
+    // ---------- Sea turtle ----------
     var turtle = new THREE.Group();
     var turtleMaterial = makeMaterial(0x4f7a3a);
     var flipperMaterial = makeMaterial(0x9aa86a);
@@ -706,7 +749,7 @@ canvas:active {
     turtle.scale.setScalar(1.5);
     scene.add(tag(turtle, "turtle"));
 
-    /* Whale shark */
+    // ---------- Whale shark ----------
     var whale = new THREE.Group();
     var whaleMaterial = makeMaterial(0x4a6a86);
     var whaleBody = new THREE.Mesh(
@@ -765,7 +808,7 @@ canvas:active {
     whale.scale.setScalar(1.2);
     scene.add(tag(whale, "whale"));
 
-    /* Giant clams */
+    // ---------- Giant clams ----------
     for (i = 0; i < 9; i++) {
       var clam = new THREE.Group();
       var clamBody = new THREE.Mesh(
@@ -800,7 +843,7 @@ canvas:active {
       scene.add(tag(clam, "clam"));
     }
 
-    /* Trash */
+    // ---------- Trash (appears as pollution goes up) ----------
     for (i = 0; i < 28; i++) {
       var debris = i % 2
         ? new THREE.Mesh(
@@ -832,7 +875,7 @@ canvas:active {
       trash.push(debris);
     }
 
-    /* Bubbles */
+    // ---------- Bubbles ----------
     var bubbleCount = 220;
     var bubbleGeometry = new THREE.BufferGeometry();
     var bubblePositions = new Float32Array(bubbleCount * 3);
@@ -857,7 +900,7 @@ canvas:active {
       )
     );
 
-    /* Camera controls */
+    // ---------- Camera controls (orbit view and dive view) ----------
     var cameraOrbit = {
       theta: 0.6,
       phi: 1.35,
@@ -1071,7 +1114,7 @@ canvas:active {
       { passive: false }
     );
 
-    /* Object selection */
+    // ---------- Clicking on objects ----------
     var raycaster = new THREE.Raycaster();
 
     function selectObject(event) {
@@ -1103,13 +1146,14 @@ canvas:active {
       $("ifact").textContent = info[2];
       $("itip").textContent = "What you can do: " + info[3];
       $("info").style.display = "block";
+      audio.blip();
     }
 
     $("x").onclick = function () {
       $("info").style.display = "none";
     };
 
-    /* Pollution effects */
+    // ---------- Pollution slider effects ----------
     var pollution = 0;
     var pollutionTarget = 0;
     var reefStates = [
@@ -1170,7 +1214,7 @@ canvas:active {
     }
     applyPollution();
 
-    /* Resize */
+    // ---------- Keep the canvas the same size as the window ----------
     function resize() {
       renderer.setSize(innerWidth, innerHeight, false);
       camera.aspect = innerWidth / innerHeight;
@@ -1179,7 +1223,307 @@ canvas:active {
     addEventListener("resize", resize);
     resize();
 
-    /* Animation */
+    // ---------- Underwater sound ----------
+    // Everything is made with the Web Audio API, so no sound files are needed
+    var audio = (function () {
+      var ctx = null;
+      var master, lowpass, swimGain, swimFilter, dissonance, bloopTimer = 1;
+      var enabled = false;
+      var lastPop = 0;
+      var MASTER_LEVEL = 0.7; // overall volume (0 to 1)
+
+      // Brown noise is deeper than white noise, which sounds like water
+      function makeBrownNoise(context, seconds) {
+        var length = context.sampleRate * seconds;
+        var buffer = context.createBuffer(1, length, context.sampleRate);
+        var data = buffer.getChannelData(0);
+        var last = 0;
+        for (var n = 0; n < length; n++) {
+          last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+          data[n] = last * 3.5;
+        }
+        // Cross-fade the ends so the loop has no click
+        var fade = Math.floor(context.sampleRate * 0.05);
+        for (var k = 0; k < fade; k++) {
+          var mix = k / fade;
+          data[length - fade + k] = data[length - fade + k] * (1 - mix) + data[k] * mix;
+        }
+        return buffer;
+      }
+
+      function noiseSource(buffer) {
+        var source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        source.start();
+        return source;
+      }
+
+      function build() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) {
+          return false;
+        }
+        ctx = new Ctx();
+        master = ctx.createGain();
+        master.gain.value = 0;
+        master.connect(ctx.destination);
+
+        var noise = makeBrownNoise(ctx, 6);
+
+        // Deep water rumble: darker with depth and pollution
+        lowpass = ctx.createBiquadFilter();
+        lowpass.type = "lowpass";
+        lowpass.frequency.value = 500;
+        lowpass.Q.value = 0.7;
+        var rumbleGain = ctx.createGain();
+        rumbleGain.gain.value = 0.55;
+        noiseSource(noise).connect(lowpass);
+        lowpass.connect(rumbleGain);
+        rumbleGain.connect(master);
+
+        var swell = ctx.createOscillator();
+        var swellDepth = ctx.createGain();
+        swell.frequency.value = 0.07;
+        swellDepth.gain.value = 140;
+        swell.connect(swellDepth);
+        swellDepth.connect(lowpass.frequency);
+        swell.start();
+
+        // Soft shimmer that breathes in and out
+        var shimmerFilter = ctx.createBiquadFilter();
+        shimmerFilter.type = "bandpass";
+        shimmerFilter.frequency.value = 1400;
+        shimmerFilter.Q.value = 1.2;
+        var shimmerGain = ctx.createGain();
+        shimmerGain.gain.value = 0.05;
+        noiseSource(noise).connect(shimmerFilter);
+        shimmerFilter.connect(shimmerGain);
+        shimmerGain.connect(master);
+
+        var breathe = ctx.createOscillator();
+        var breatheDepth = ctx.createGain();
+        breathe.frequency.value = 0.11;
+        breatheDepth.gain.value = 0.035;
+        breathe.connect(breatheDepth);
+        breatheDepth.connect(shimmerGain.gain);
+        breathe.start();
+
+        // Low ocean hum
+        [55, 82.6].forEach(function (frequency, index) {
+          var hum = ctx.createOscillator();
+          var humGain = ctx.createGain();
+          hum.type = "sine";
+          hum.frequency.value = frequency;
+          humGain.gain.value = index ? 0.025 : 0.04;
+          hum.connect(humGain);
+          humGain.connect(master);
+          hum.start();
+        });
+
+        // Uneasy tone that fades in as pollution rises
+        var sour = ctx.createOscillator();
+        dissonance = ctx.createGain();
+        sour.type = "triangle";
+        sour.frequency.value = 58.3;
+        dissonance.gain.value = 0;
+        sour.connect(dissonance);
+        dissonance.connect(master);
+        sour.start();
+
+        // Swimming whoosh while moving in dive mode
+        swimFilter = ctx.createBiquadFilter();
+        swimFilter.type = "bandpass";
+        swimFilter.frequency.value = 450;
+        swimFilter.Q.value = 0.8;
+        swimGain = ctx.createGain();
+        swimGain.gain.value = 0;
+        noiseSource(noise).connect(swimFilter);
+        swimFilter.connect(swimGain);
+        swimGain.connect(master);
+
+        return true;
+      }
+
+      // Put a sound on the left or right (-1 to 1)
+      function panner(pan) {
+        if (ctx.createStereoPanner) {
+          var node = ctx.createStereoPanner();
+          node.pan.value = Math.max(-1, Math.min(1, pan));
+          node.connect(master);
+          return node;
+        }
+        return master;
+      }
+
+      // Small rising "bloop" like a bubble
+      function bloop(pan, level) {
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        var start = 350 + Math.random() * 400;
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(start, now);
+        osc.frequency.exponentialRampToValueAtTime(
+          start * (1.6 + Math.random() * 0.8),
+          now + 0.08
+        );
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.07 * level, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(panner(pan));
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+
+      // Short crackle when a bubble pops
+      function pop(pan, level) {
+        var now = ctx.currentTime;
+        if (now - lastPop < 0.05) {
+          return;
+        }
+        lastPop = now;
+        var source = ctx.createBufferSource();
+        var burst = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
+        var data = burst.getChannelData(0);
+        for (var n = 0; n < data.length; n++) {
+          data[n] = (Math.random() * 2 - 1) * (1 - n / data.length);
+        }
+        source.buffer = burst;
+        var filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 1500 + Math.random() * 1500;
+        filter.Q.value = 2;
+        var gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.14 * level, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(panner(pan));
+        source.start(now);
+      }
+
+      function blip() {
+        // Gentle two-note chime when selecting marine life
+        if (!ctx || !enabled) {
+          return;
+        }
+        var now = ctx.currentTime;
+        [520, 780].forEach(function (frequency, index) {
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          var at = now + index * 0.09;
+          osc.type = "sine";
+          osc.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.0001, at);
+          gain.gain.exponentialRampToValueAtTime(0.08, at + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.45);
+          osc.connect(gain);
+          gain.connect(master);
+          osc.start(at);
+          osc.stop(at + 0.5);
+        });
+      }
+
+      return {
+        isOn: function () {
+          return enabled;
+        },
+        set: function (on) {
+          if (on && !ctx && !build()) {
+            return false;
+          }
+          enabled = on;
+          if (ctx) {
+            if (on) {
+              ctx.resume();
+            }
+            master.gain.setTargetAtTime(on ? MASTER_LEVEL : 0, ctx.currentTime, 0.4);
+          }
+          return true;
+        },
+        suspend: function () {
+          if (ctx && ctx.state === "running") {
+            ctx.suspend();
+          }
+        },
+        resume: function () {
+          if (ctx && enabled && ctx.state === "suspended") {
+            ctx.resume();
+          }
+        },
+        blip: blip,
+        popAt: function (dx, dy, dz, right) {
+          if (!ctx || !enabled || ctx.state !== "running") {
+            return;
+          }
+          var distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          if (distance > 32) {
+            return;
+          }
+          var level = Math.pow(1 - distance / 32, 2);
+          var pan = (dx * right.x + dy * right.y + dz * right.z) / Math.max(distance, 1);
+          pop(pan, level);
+        },
+        update: function (deltaTime, pollutionLevel, depth01, swimming) {
+          if (!ctx || !enabled || ctx.state !== "running") {
+            return;
+          }
+          var now = ctx.currentTime;
+          // Deeper and dirtier water sounds darker and more muffled
+          var cutoff = (650 - depth01 * 380) * (1 - pollutionLevel * 0.55);
+          lowpass.frequency.setTargetAtTime(Math.max(120, cutoff), now, 0.3);
+          dissonance.gain.setTargetAtTime(pollutionLevel * 0.045, now, 0.5);
+          swimGain.gain.setTargetAtTime(swimming ? 0.12 : 0, now, 0.25);
+
+          bloopTimer -= deltaTime;
+          if (bloopTimer <= 0) {
+            bloop(Math.random() * 1.6 - 0.8, 0.5 + Math.random() * 0.5);
+            bloopTimer = 0.3 + Math.random() * 1.4;
+          }
+        }
+      };
+    })();
+
+    // Sound button: browsers only allow audio after a click, so it starts off
+    var soundButton = $("sound");
+    var soundTouched = false;
+
+    function setSound(on) {
+      soundTouched = true;
+      if (!audio.set(on)) {
+        soundButton.textContent = "Sound unavailable";
+        soundButton.disabled = true;
+        return;
+      }
+      soundButton.textContent = on ? "Sound: on" : "Sound: off";
+      soundButton.setAttribute("aria-pressed", String(on));
+    }
+
+    soundButton.addEventListener("click", function () {
+      setSound(!audio.isOn());
+    });
+    $("dive").addEventListener("click", function () {
+      // Diving in is a natural moment to start the sound, unless the person chose already
+      if (!soundTouched) {
+        setSound(true);
+      }
+    });
+    addEventListener("keydown", function (event) {
+      if ((event.key === "m" || event.key === "M") && !event.target.matches("input")) {
+        setSound(!audio.isOn());
+      }
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        audio.suspend();
+      } else {
+        audio.resume();
+      }
+    });
+
+    // ---------- Main animation loop ----------
     var clock = new THREE.Clock();
     var tempVector = new THREE.Vector3();
     var reduceMotion = matchMedia(
@@ -1301,9 +1645,26 @@ canvas:active {
         positions[i * 3 + 1] += deltaTime * (1 + (i % 5) * 0.3);
         positions[i * 3] += Math.sin(elapsedTime + i) * 0.004;
         if (positions[i * 3 + 1] > 30) {
+          // Bubble reaches the surface: pop, quieter with distance
+          if (random() < 0.35) {
+            audio.popAt(
+              positions[i * 3] - camera.position.x,
+              30 - camera.position.y,
+              positions[i * 3 + 2] - camera.position.z,
+              { x: camera.matrixWorld.elements[0], y: camera.matrixWorld.elements[1], z: camera.matrixWorld.elements[2] }
+            );
+          }
           positions[i * 3 + 1] = 0;
         }
       }
+      audio.update(
+        deltaTime,
+        pollution,
+        1 - Math.max(0, Math.min(1, camera.position.y / 30)),
+        diving && (keys.w || keys.a || keys.s || keys.d || keys.q || keys.e ||
+          keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight ||
+          keys[" "] || keys.Shift)
+      );
       bubbleGeometry.attributes.position.needsUpdate = true;
 
       trash.forEach(function (item) {
